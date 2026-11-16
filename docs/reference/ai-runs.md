@@ -38,7 +38,7 @@ A sync call with fallback leaves one row per tried driver; a queued run is one r
 | `ok` | Finished with a result |
 | `paused` | The call finished and waits for a tool approval decision, see [Resuming](../usage/tool-approval.md#resuming) |
 | `error` | Failed and not retried by the queue: a sync attempt failed, the driver returned `ok: false`, or the post-call budget check rejected the response |
-| `dead` | Queued run failed after all retries, or closed by hand |
+| `dead` | Queued run failed after all retries, closed as stuck by [`ai:fail-stuck`](commands.md#aifail-stuck), or closed by hand |
 | `skipped` | `shouldRun()` returned `false`, or a sync call skipped a driver without an API key |
 
 ```mermaid
@@ -51,7 +51,7 @@ stateDiagram-v2
     running --> paused: tool needs approval
     paused --> ok: resumed
     running --> error: failed, not retried
-    running --> dead: queue gave up
+    running --> dead: queue gave up, or stuck
     running --> skipped: driver without API key
     running --> waiting: markWaiting
     waiting --> ok: webhook succeeded

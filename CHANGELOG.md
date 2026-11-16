@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [3.41.0] — 2026-11-16
+
+### Added
+- `ai:fail-stuck` closes stuck runs — `queued`/`running` without progress for longer than `dashboard.stuck_after_minutes` (or `--minutes`), what a killed process leaves behind: a request cut off by its time limit, a worker out of memory, a restart, a lost queue payload. They become `dead` with an `error` starting with `stuck:`; `AiRunFailed` fires and the task's `onFailed()` is called with `AiTaskFailedFinally`, so the app can clear its own state. The app schedules it. See [ai:fail-stuck](docs/reference/commands.md#aifail-stuck).
+
 ## [3.40.0] — 2026-11-07
 
 ### Added

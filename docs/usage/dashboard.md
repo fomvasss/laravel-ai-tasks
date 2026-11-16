@@ -47,7 +47,7 @@ A [delayed](queued-tasks.md#delayed-dispatch) run is measured from its due time,
 
 Stuck runs get their own stat card, a `stuck` status filter and a badge on the row. Raise the threshold above your slowest task's runtime, or long legitimate runs are flagged too.
 
-From code: `AiRun::stuck()` scope and `$run->isStuck()`.
+From code: `AiRun::stuck()` scope and `$run->isStuck()`. To close them on a schedule, see [`ai:fail-stuck`](../reference/commands.md#aifail-stuck).
 
 ## Actions
 
