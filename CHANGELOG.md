@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [3.41.1] — 2026-12-20
+
+### Changed
+- Requires `laravel/ai` ^1.6. What it changes for tasks (see [Upgrading](docs/upgrading.md#3411)):
+  - OpenAI billing and quota errors (`insufficient_quota`, spend and usage limits) throw `InsufficientCreditsException` instead of `RateLimitedException` and are no longer retried after `Retry-After`, so the driver chain moves to the next driver at once;
+  - the `content` of a text run with tools holds the text of every step, not only the last one, when the model writes text before a tool call;
+  - a stream that ends before its finish event throws, so `AI::stream()` fails the run instead of returning the cut-off text.
+
+## [3.41.0] — 2026-11-16
+
+### Added
+- `ai:fail-stuck` closes stuck runs — `queued`/`running` without progress for longer than `dashboard.stuck_after_minutes` (or `--minutes`), what a killed process leaves behind: a request cut off by its time limit, a worker out of memory, a restart, a lost queue payload. They become `dead` with an `error` starting with `stuck:`; `AiRunFailed` fires and the task's `onFailed()` is called with `AiTaskFailedFinally`, so the app can clear its own state. The app schedules it. See [ai:fail-stuck](docs/reference/commands.md#aifail-stuck).
+
+## [3.40.0] — 2026-11-07
+
+### Added
+- Retention for `ai_runs`: `retention.payload_days` (`AI_PAYLOAD_DAYS`) strips the prompt and the output (`request.system`, `messages`, `task_args`; `response.content`, `structured`, `tool_calls`, pending approvals and the paused conversation) from finished runs older than N days, keeping the row with tokens, cost, duration and status; `retention.days` (`AI_RUNS_RETENTION_DAYS`) deletes runs older than N days. Both default to `null` (keep forever) and are applied by the new `ai:prune` command, which the app schedules itself. Runs still queued, running, waiting or paused are never touched. See [Payload retention](docs/reference/ai-runs.md#payload-retention).
+- `AiRun::isPayloadPruned()`. A stripped run can't be retried: the dashboard shows "payload pruned", `ai:retry` skips it.
+
+To use it, add the `retention` section to a published `config/ai-tasks.php` — see [Configuration](docs/configuration.md#retention).
+
 ## [3.39.1] — 2026-11-03
 
 ### Changed
