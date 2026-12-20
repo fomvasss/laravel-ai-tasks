@@ -10,6 +10,13 @@ php artisan migrate
 php artisan about   # AI Tasks section
 ```
 
+## 3.41.1
+
+- Requires `laravel/ai` ^1.6 (`composer update laravel/ai`).
+- OpenAI billing and quota errors (`insufficient_quota`, `*_spend_limit_exceeded`, `organization_usage_limit_exceeded`) throw `Laravel\Ai\Exceptions\InsufficientCreditsException` instead of `RateLimitedException` and are no longer retried after `Retry-After`: the driver chain moves to the next driver at once. App code that catches `RateLimitedException` for these errors catches `InsufficientCreditsException`; code that catches `FailoverableException` or `AiException` is unaffected.
+- The `content` of a text run with tools now holds the text of every step. A model that writes text before a tool call ("Let me check…") leaves it in `content`, ahead of the final answer.
+- A stream that ends before its finish event throws: `AI::stream()` records a failed run instead of returning the cut-off text as a success.
+
 ## 3.40.0
 
 - Nothing breaks: retention is off until configured. To clean up `ai_runs`, add the `retention` section to a published `config/ai-tasks.php` and schedule `ai:prune` — see [Retention](configuration.md#retention).

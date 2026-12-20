@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [3.41.1] — 2026-12-20
+
+### Changed
+- Requires `laravel/ai` ^1.6. What it changes for tasks (see [Upgrading](docs/upgrading.md#3411)):
+  - OpenAI billing and quota errors (`insufficient_quota`, spend and usage limits) throw `InsufficientCreditsException` instead of `RateLimitedException` and are no longer retried after `Retry-After`, so the driver chain moves to the next driver at once;
+  - the `content` of a text run with tools holds the text of every step, not only the last one, when the model writes text before a tool call;
+  - a stream that ends before its finish event throws, so `AI::stream()` fails the run instead of returning the cut-off text.
+
 ## [3.41.0] — 2026-11-16
 
 ### Added

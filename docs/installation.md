@@ -4,7 +4,7 @@
 
 - PHP ^8.3
 - Laravel ^12 | ^13
-- [laravel/ai](https://laravel.com/docs/ai-sdk) ^1.3
+- [laravel/ai](https://laravel.com/docs/ai-sdk) ^1.6
 
 ## Install
 
